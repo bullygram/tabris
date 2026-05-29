@@ -1,0 +1,41 @@
+name: Build Debug APK for Testing
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '11'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install tabris-cli
+        run: npm install -g tabris-cli
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Debug APK
+        run: tabris build android --debug -- --packageType=apk
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tabris-debug-apk
+          path: build/cordova/platforms/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
